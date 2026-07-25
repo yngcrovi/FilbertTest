@@ -1,0 +1,12 @@
+version: "3.9"
+
+services:
+  saucedemo-tests:
+    build: .
+    container_name: saucedemo-tests
+    environment:
+      - HEADLESS=true
+      - BROWSER=chromium
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./output:/app
