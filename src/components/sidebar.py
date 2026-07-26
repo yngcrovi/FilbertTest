@@ -1,6 +1,6 @@
 """Sidebar component — logout, reset app state, navigation links."""
 
-from saucedemo_tests.pages.base_page import BasePage
+from src.pages.base_page import BasePage
 
 
 class Sidebar(BasePage):

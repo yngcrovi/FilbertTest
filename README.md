@@ -1,61 +1,51 @@
-# Swag Labs E2E Test Automation
+# Swag Labs — автоматизация E2E-сценариев
 
-## 1. Approach
+## 1. Подход
 
-Page Object Model + component-based architecture.  
-Each page is a class that extends `BasePage`, components are reusable UI blocks (`Header`, `Sidebar`, `ProductCard`).  
-The data layer (`models/`) separates entities from page logic.  
-The main scenario (`main.py`) orchestrates a full checkout flow: login → add products → cart → checkout → PDF download → XLSX report.
+Архитектура: Page Object Model + компоненты.  
+Каждая страница — класс, наследующий `BasePage`; компоненты — переиспользуемые UI-блоки (`Header`, `Sidebar`, `ProductCard`).  
+Слой данных (`models/`) отделяет сущности от логики страниц.  
+Главный сценарий (`main.py`) выполняет полный цикл оформления заказа: логин → добавление товаров → корзина → оформление → PDF → XLSX-отчёт.
 
-## 2. Tools
+## 2. Инструменты
 
-| Tool | Reason |
+| Инструмент | Назначение |
 |---|---|
-| **Playwright** | Auto-waiting, CDP protocol, `expect_download`, browser contexts isolation |
-| **pydantic-settings** | Typed config from `.env`, validation, `Literal` constraint for browser names |
-| **pytest** | Test runner, fixtures, parametrization |
-| **pandas + openpyxl** | XLSX report generation with structured formatting |
+| **Playwright** | Автоожидание, протокол CDP, `expect_download`, изоляция браузерных контекстов |
+| **pydantic-settings** | Типизированная конфигурация из `.env`, валидация, ограничение `Literal` для имён браузеров |
+| **pandas + openpyxl** | Генерация XLSX-отчётов со структурированным форматированием |
 
-## 3. Architecture
+## 3. Архитектура
 
 ```
-saucedemo_tests/
-├── config/          # Settings (pydantic) + URL routes
-├── models/          # User, Product dataclasses + product_service
-├── pages/           # Page objects (Login, Products, Cart, Checkout)
-├── components/      # Reusable UI blocks (Header, Sidebar, ProductCard)
-├── utils/           # Logger, XLSX reporter, price parser
-├── tests/           # Pytest fixtures + test stubs
-└── main.py          # E2E scenario runner
+src/
+├── config/          # Настройки (pydantic) + маршруты URL
+├── models/          # Dataclass-ы User, Product + product_service
+├── pages/           # Page-объекты (Login, Products, Cart, Checkout)
+├── components/      # Переиспользуемые UI-блоки (Header, Sidebar, ProductCard)
+├── utils/           # Логгер, XLSX-репортёр, парсер цен
+└── main.py          # Запуск E2E-сценария
 ```
 
-All pages inherit `BasePage`, which wraps Playwright `Page` and provides `click`, `type`, `wait_for_element`, `get_text`, etc. with built-in logging and timeout handling.
+Все страницы наследуют `BasePage`, который оборачивает Playwright `Page` и предоставляет методы `click`, `type`, `wait_for_element`, `get_text` и т.д. со встроенным логированием и обработкой таймаутов.
 
-## 4. Challenges & Solutions
+## 4. Проблемы и решения
 
-| Challenge | Solution |
+| Проблема | Решение |
 |---|---|
-| Flaky navigation timeouts in headless mode | `domcontentloaded` wait strategy, increased default timeout |
-| CI without system deps for Chromium | Pre-built `mcr.microsoft.com/playwright` Docker image with all libs |
-| Duplicated parsing of `$29.99` strings | `parse_price()` utility with regex |
-| Multiple page objects for checkout (3 files) | Unified `CheckoutPage` with `start_checkout` → `fill_form` → `continue_checkout` → `finish_checkout` |
-| Global logger — no class context | `logging.getLogger(self.__class__.__name__)` in `BasePage` |
-
-## 5. Improvements (if continued)
-
-- **Parallel execution** — split tests by browser context, run with `pytest-xdist`
-- **Allure reporting** — attach screenshots + video on failure
-- **API mocking** — intercept `/inventory.html` for offline testing
-- **Visual regression** — Playwright `expect(page).to_have_screenshot()`
-- **CI pipeline** — GitHub Actions with matrix: `[chromium, firefox]` × `[headless, headed]`
+| Нестабильные таймауты навигации в headless-режиме | Стратегия ожидания `domcontentloaded`, увеличенный таймаут по умолчанию |
+| Отсутствие системных зависимостей Chromium в CI | Готовый Docker-образ `mcr.microsoft.com/playwright` со всеми библиотеками |
+| Дублирование парсинга строк вида `$29.99` | Утилита `parse_price()` с регулярным выражением |
+| Множество page-объектов для оформления (3 файла) | Единый `CheckoutPage` с цепочкой `start_checkout` → `fill_form` → `continue_checkout` → `finish_checkout` |
+| Глобальный логгер без контекста класса | `logging.getLogger(self.__class__.__name__)` в `BasePage` |
 
 ---
 
-## Run
+## Запуск
 
 ```bash
-# Local
-cd saucedemo_tests
+# Локально
+cd src
 pip install -r requirements.txt
 playwright install chromium
 python3 main.py

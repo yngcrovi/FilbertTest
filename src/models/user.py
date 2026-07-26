@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from saucedemo_tests.config.settings import settings
+from src.config.settings import settings
 
 
 @dataclass(frozen=True)

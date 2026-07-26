@@ -3,7 +3,7 @@
 import logging
 import sys
 
-from saucedemo_tests.config.settings import settings
+from src.config.settings import settings
 
 
 def setup_logger(name: str = __name__) -> logging.Logger:

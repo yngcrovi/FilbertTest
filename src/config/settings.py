@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     DEFAULT_TIMEOUT: int = 30_000
     VIEWPORT_WIDTH: int = 1280
     VIEWPORT_HEIGHT: int = 720
-    RETRY_TIMES: int = 0
+    RETRY_TIMES: int = 2
     LOG_LEVEL: str = "INFO"
     STANDARD_USERNAME: str = "standard_user"
     STANDARD_PASSWORD: str = "secret_sauce"

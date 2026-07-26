@@ -2,7 +2,7 @@
 
 from playwright.sync_api import Page
 
-from saucedemo_tests.pages.base_page import BasePage
+from src.pages.base_page import BasePage
 
 
 class Header(BasePage):

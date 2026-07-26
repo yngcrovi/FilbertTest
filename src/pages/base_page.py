@@ -5,7 +5,7 @@ from typing import Optional
 
 from playwright.sync_api import Locator, Page, TimeoutError as PlaywrightTimeoutError, expect
 
-from saucedemo_tests.config.settings import settings
+from src.config.settings import settings
 
 
 class BasePage:
@@ -15,11 +15,18 @@ class BasePage:
 
     def open(self, url: str, timeout: Optional[float] = None) -> None:
         self.logger.info("Navigating to %s", url)
-        try:
-            self.page.goto(url, wait_until="load", timeout=timeout or settings.DEFAULT_TIMEOUT)
-        except PlaywrightTimeoutError:
-            self.logger.error("Timeout while navigating to %s", url)
-            raise
+        remaining = (timeout or settings.DEFAULT_TIMEOUT) / 1000.0
+        for attempt in range(settings.RETRY_TIMES + 1):
+            try:
+                self.page.goto(url, wait_until="domcontentloaded", timeout=int(remaining * 1000))
+                return
+            except PlaywrightTimeoutError:
+                if attempt < settings.RETRY_TIMES:
+                    self.logger.warning("Retry %d/%d for %s", attempt + 1, settings.RETRY_TIMES, url)
+                    remaining = max(remaining - 15, 30)
+                else:
+                    self.logger.error("Timeout while navigating to %s", url)
+                    raise
 
     def find(self, selector: str, timeout: Optional[float] = None) -> Locator:
         self.logger.debug("Finding element: %s", selector)

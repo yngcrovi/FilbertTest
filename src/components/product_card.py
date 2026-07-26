@@ -2,8 +2,8 @@
 
 from playwright.sync_api import Locator
 
-from saucedemo_tests.models.product import Product
-from saucedemo_tests.utils.parse_price import parse_price
+from src.models.product import Product
+from src.services.price_parser import parse_price
 
 
 class ProductCard:

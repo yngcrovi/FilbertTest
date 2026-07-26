@@ -1,5 +1,3 @@
-"""Price parsing utility."""
-
 import re
 
 

@@ -1,11 +1,13 @@
 """Checkout page object — handles all checkout steps."""
 
-from typing import Optional
+from typing import List, Optional
 
-from playwright.sync_api import Download, Page
+from playwright.sync_api import Page
 
-from saucedemo_tests.pages.base_page import BasePage
-from saucedemo_tests.utils.parse_price import parse_price
+from src.models.order import Order
+from src.models.product import Product
+from src.pages.base_page import BasePage
+from src.services.price_parser import parse_price
 
 
 class CheckoutPage(BasePage):
@@ -19,7 +21,8 @@ class CheckoutPage(BasePage):
     ERROR: str = "[data-test='error']"
 
     STEP_TWO_SUMMARY: str = "[data-test='checkout-summary-container']"
-    SUMMARY_VALUE: str = ".summary_value"
+    PAYMENT_INFO_VALUE: str = "[data-test='payment-info-value']"
+    SHIPPING_INFO_VALUE: str = "[data-test='shipping-info-value']"
     TAX_LABEL: str = "[data-test='tax-label']"
     TOTAL_LABEL: str = "[data-test='total-label']"
     FINISH_BTN: str = "[data-test='finish']"
@@ -30,7 +33,6 @@ class CheckoutPage(BasePage):
     BACK_HOME_BTN: str = "[data-test='back-to-products']"
 
     CHECKOUT_BTN: str = "[data-test='checkout']"
-    DOWNLOAD_BTN: str = "[data-test='download-receipt']"
 
     def __init__(self, page: Page) -> None:
         super().__init__(page)
@@ -56,27 +58,19 @@ class CheckoutPage(BasePage):
         self.click(self.FINISH_BTN)
         self.wait_for_element(self.COMPLETE_CONTAINER)
 
-    def get_order_summary(self) -> dict:
+    def get_order_summary(self, products: List[Product]) -> Order:
         self.wait_for_element(self.STEP_TWO_SUMMARY)
-        payment_info = self.page.locator(self.SUMMARY_VALUE).nth(0).text_content() or ""
-        shipping_info = self.page.locator(self.SUMMARY_VALUE).nth(1).text_content() or ""
-        summary = {
-            "payment_info": payment_info.strip(),
-            "shipping_info": shipping_info.strip(),
-            "tax": parse_price(self.get_text(self.TAX_LABEL)),
-            "total": parse_price(self.get_text(self.TOTAL_LABEL)),
-        }
-        self.logger.info("Order summary: %s", summary)
-        return summary
-
-    def download_receipt(self, save_path: str = "order.pdf") -> Download:
-        self.logger.info("Downloading receipt to %s", save_path)
-        with self.page.expect_download() as download_info:
-            self.click(self.DOWNLOAD_BTN)
-        download = download_info.value
-        download.save_as(save_path)
-        self.logger.info("Receipt saved: %s (size: %d bytes)", save_path, download.suggested_filename)
-        return download
+        payment_info = self.page.locator(self.PAYMENT_INFO_VALUE).text_content() or ""
+        shipping_info = self.page.locator(self.SHIPPING_INFO_VALUE).text_content() or ""
+        order = Order(
+            products=products,
+            payment_info=payment_info.strip(),
+            shipping_info=shipping_info.strip(),
+            tax=parse_price(self.get_text(self.TAX_LABEL)),
+            total=parse_price(self.get_text(self.TOTAL_LABEL)),
+        )
+        self.logger.info("Order summary: %s", order)
+        return order
 
     def cancel(self) -> None:
         self.logger.info("Cancelling checkout")

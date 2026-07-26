@@ -2,9 +2,9 @@
 
 from playwright.sync_api import Page
 
-from saucedemo_tests.config.settings import settings
-from saucedemo_tests.config.urls import Routes
-from saucedemo_tests.pages.base_page import BasePage
+from src.config.settings import settings
+from src.config.urls import Routes
+from src.pages.base_page import BasePage
 
 
 class CartPage(BasePage):

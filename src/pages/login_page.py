@@ -4,9 +4,9 @@ from typing import Optional
 
 from playwright.sync_api import Page
 
-from saucedemo_tests.config.settings import settings
-from saucedemo_tests.models.user import User
-from saucedemo_tests.pages.base_page import BasePage
+from src.config.settings import settings
+from src.models.user import User
+from src.pages.base_page import BasePage
 
 
 class LoginPage(BasePage):

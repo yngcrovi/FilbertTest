@@ -4,10 +4,10 @@ from typing import Optional
 
 from playwright.sync_api import Page
 
-from saucedemo_tests.components.header import Header
-from saucedemo_tests.components.product_card import ProductCard
-from saucedemo_tests.models.product import Product
-from saucedemo_tests.pages.base_page import BasePage
+from src.components.header import Header
+from src.components.product_card import ProductCard
+from src.models.product import Product
+from src.pages.base_page import BasePage
 
 
 class ProductsPage(BasePage):
