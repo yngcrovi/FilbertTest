@@ -2,6 +2,9 @@ services:
   saucedemo-tests:
     build: .
     container_name: saucedemo-tests
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
     environment:
       - HEADLESS=true
       - BROWSER=chromium

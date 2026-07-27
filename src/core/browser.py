@@ -18,7 +18,9 @@ class BrowserFactory:
         self.logger = logging.getLogger(self.__class__.__name__)
 
     def __enter__(self) -> "BrowserFactory":
-        self._playwright = sync_playwright().__enter__()
+        cm = sync_playwright()
+        self._playwright = cm.__enter__()
+        self._cm = cm
         self._browser = self._launch()
         return self
 
@@ -26,7 +28,7 @@ class BrowserFactory:
         if self._browser:
             self._browser.close()
         if self._playwright:
-            self._playwright.__exit__(*args)
+            self._cm.__exit__(*args)
 
     def _launch(self) -> Browser:
         self.logger.info("Launching %s (headless=%s)", settings.BROWSER, self._headless)
@@ -34,7 +36,12 @@ class BrowserFactory:
         return launcher.launch(
             headless=self._headless,
             slow_mo=settings.SLOW_MO,
-            args=["--no-sandbox", "--disable-setuid-sandbox"],
+            args=[
+                "--no-sandbox",
+                "--disable-setuid-sandbox",
+                "--disable-dev-shm-usage",
+                "--disable-gpu",
+            ],
         )
 
     @property

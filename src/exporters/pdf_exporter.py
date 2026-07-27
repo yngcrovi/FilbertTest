@@ -66,9 +66,17 @@ class PdfExporter:
         elements.append(Paragraph("Products", styles["Heading2"]))
         elements.append(Spacer(1, 3 * mm))
 
+        cell_style = styles["Normal"]
+        cell_style.fontName = "Helvetica"
+        cell_style.fontSize = 8
+        cell_style.leading = 10
         products_data = [["Name", "Description", "Price"]]
         for p in order.products:
-            products_data.append([p.name, p.description, f"${p.price:.2f}"])
+            products_data.append([
+                Paragraph(p.name, cell_style),
+                Paragraph(p.description, cell_style),
+                Paragraph(f"${p.price:.2f}", cell_style),
+            ])
 
         products_table = Table(products_data, colWidths=[50 * mm, 105 * mm, 25 * mm])
         products_table.setStyle(TableStyle([

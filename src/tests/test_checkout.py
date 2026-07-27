@@ -7,6 +7,7 @@ from typing import List
 from playwright.sync_api import Page
 
 from src.config.settings import settings
+from src.exporters.pdf_exporter import PdfExporter
 from src.models.order import Order
 from src.models.product import Product
 from src.models.product_service import remove_product
@@ -26,6 +27,7 @@ class CheckoutScenario:
         self._page = page
         self._logger = logging.getLogger(self.__class__.__name__)
         self._validator = OrderValidator()
+        self._validation_result = None
 
     def run(self) -> Order:
         products = self._add_products()
@@ -33,7 +35,7 @@ class CheckoutScenario:
         self._open_cart()
         self._remove_from_cart(products)
         order = self._checkout(products)
-        self._generate_pdf()
+        self._generate_pdf(order)
         self._logger.info("Scenario completed successfully")
         return order
 
@@ -84,12 +86,10 @@ class CheckoutScenario:
         order = checkout.get_order_summary(products)
         checkout.finish_checkout()
 
-        validation = self._validator.validate(order)
-        self._logger.info("Order validation: %s", validation.status)
+        self._validation_result = self._validator.validate(order)
+        self._logger.info("Order validation: %s", self._validation_result.status)
         return order
 
-    def _generate_pdf(self) -> None:
-        OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    def _generate_pdf(self, order: Order) -> None:
         pdf_path = str(OUTPUT_DIR / "order.pdf")
-        self._page.pdf(path=pdf_path)
-        self._logger.info("PDF generated from page: %s", pdf_path)
+        PdfExporter(pdf_path).export(order, self._validation_result)
